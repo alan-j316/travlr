@@ -46,7 +46,14 @@ export class Login {
     if (this.authenticationService.isLoggedIn()) {
       this.router.navigate(['']);
     } else {
-      this.formError = 'Invalid credentials! Please try again.';
+      var timer = setTimeout(() => {
+        if (this.authenticationService.isLoggedIn()) {
+          // console.log('Router::Pause');
+          this.router.navigate(['']);
+        } else {
+          this.formError = 'Invalid credentials! Please try again.';
+        }
+      }, 3000);
     }
   }
 }
