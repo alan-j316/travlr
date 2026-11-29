@@ -4,19 +4,23 @@ const passport = require("passport");
 
 const register = async (req, res) => {
     // Validate message to ensure that all parameters are present.
-    if (!req.body.name || !req.body.email || !req.body.password) {
+    const email = req.body.email;
+    const password = req.body.password;
+    const name = req.body.name;
+
+    // Validation
+    if (!email || !password || !name) {
         return res.status(400).json({ message: "All fields required" });
     }
-
     const user = new User({
-        name: req.body.name, // Set user name
-        email: req.body.email, // Set email address
+        name: name, // Set user name
+        email: email, // Set email address
         password: "", // Start with empty password
     });
-    user.setPassword(req.body.password);
+    user.setPassword(password);
     let q;
     try {
-        const existingUser = await User.findOne({ where: { email } });
+        const existingUser = await User.findOne({ email: email });
         if (existingUser) {
             return res.status(409).json({ error: "User already exists." });
         }
@@ -26,29 +30,29 @@ const register = async (req, res) => {
 
         return res
             .status(400)
-            .json({ message: "An error occurred while creating the user!" });
+            .json({ error: "An error occurred while creating the user!" });
     }
     console.log(`Register: ${q}`);
     if (!q) {
         // Database returned no data
-        return res.status(404).json({ message: "User not found!" });
+        return res.status(404).json({ error: "User not found!" });
     } else {
         // Return new user token
         const token = user.generateJWT();
-        return res.status(200).json(token);
+        return res.status(200).json({ token });
     }
 };
 
 const login = (req, res) => {
     // Validate message to ensure that email and password are present.
     if (!req.body.email || !req.body.password) {
-        return res.status(400).json({ message: "All fields required" });
+        return res.status(400).json({ error: "All fields required" });
     }
     // Delegate authentication to passport module
     passport.authenticate("local", (err, user, info) => {
         if (err) {
             // Error in Authentication Process
-            return res.status(404).json(err);
+            return res.status(404).json({ error: err });
         }
         if (user) {
             // Auth succeeded - generate JWT and return to caller
@@ -56,7 +60,7 @@ const login = (req, res) => {
             res.status(200).json({ token });
         } else {
             // Auth failed return error
-            res.status(401).json(info);
+            res.status(401).json({ error: info });
         }
     })(req, res);
 };

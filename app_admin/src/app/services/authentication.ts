@@ -85,7 +85,7 @@ export class Authentication {
         }
       },
       error: (error: any) => {
-        console.log('Error: ' + error);
+        console.log('Error: ' + error?.error);
       },
     });
   }
@@ -107,7 +107,7 @@ export class Authentication {
         }
       },
       error: (error: any) => {
-        console.log('Error: ' + error?.message);
+        console.log('Error: ' + error?.error);
       },
     });
   }
