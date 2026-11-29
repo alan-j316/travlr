@@ -44,7 +44,7 @@ export class AddTrip implements OnInit {
           this.router.navigate(['']);
         },
         error: (error: any) => {
-          console.log('Error: ' + error);
+          console.log('Error: ' + error?.error);
         },
       });
     }

@@ -15,7 +15,6 @@ export class Login {
   public formError: string = '';
   submitted = false;
   credentials = {
-    name: '',
     email: '',
     password: '',
   };
@@ -29,9 +28,8 @@ export class Login {
 
   public onLoginSubmit(): void {
     this.formError = '';
-    if (!this.credentials.email || !this.credentials.password || !this.credentials.name) {
+    if (!this.credentials.email || !this.credentials.password) {
       this.formError = 'All fields are required, please try again';
-      this.router.navigateByUrl('#'); // Return to login page
     } else {
       this.doLogin();
     }
@@ -39,20 +37,21 @@ export class Login {
 
   private doLogin(): void {
     let newUser = {
-      name: this.credentials.name,
+      name: '',
       email: this.credentials.email,
     } as User;
     // console.log('LoginComponent::doLogin');
     // console.log(this.credentials);
     this.authenticationService.login(newUser, this.credentials.password);
     if (this.authenticationService.isLoggedIn()) {
-      // console.log('Router::Direct');
       this.router.navigate(['']);
     } else {
       var timer = setTimeout(() => {
         if (this.authenticationService.isLoggedIn()) {
           // console.log('Router::Pause');
           this.router.navigate(['']);
+        } else {
+          this.formError = 'Invalid credentials! Please try again.';
         }
       }, 3000);
     }
